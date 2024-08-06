@@ -7,18 +7,18 @@
 Embedded GUI library allows HTML and CSS usage, as well as MVC bindings, also there is support for AngelScript scripts. This example is pretty basic, here we are loading font, then injecting some CSS to \<head\>, then injecting some HTML to \<body\>. Twice a second we update FPS and frame time metrics.
 
 ```cpp
-#include <vitex/vitex.h>
-#include <vitex/engine/renderers.h>
+#include <vengeance/vengeance.h>
+#include <vengeance/layer/renderers.h>
 
 using namespace Vitex::Core;
 using namespace Vitex::Compute;
-using namespace Vitex::Engine;
+using namespace Vitex::Layer;
 using namespace Vitex::Graphics;
 
-class MyGame : public Application
+class MyGame : public HeavyApplication
 {
 public:
-    explicit MyGame(Application::Desc* Conf) : Application(Conf)
+    explicit MyGame(Desc* Conf) : HeavyApplication(Conf)
     {
     }
     virtual ~MyGame() override = default;
@@ -124,12 +124,12 @@ public:
 
 int main()
 {
-    Application::Desc Init;
+    HeavyApplication::Desc Init;
     Init.Activity.FreePosition = true;
     Init.Activity.Maximized = true;
     Init.Activity.Title = "Demo";
 
-    Vitex::Runtime Scope((uint32_t)Vitex::Preset::Game);
+    Vitex::HeavyRuntime Scope;
     int ExitCode = Application::StartApp<MyGame>(&Init);
     return ExitCode;
 }
