@@ -6,19 +6,20 @@
 This program will show how to create a simple quad using immediate mode rendering:
 
 ```cpp
-#include <vitex/vitex.h>
-#include <vitex/engine.h>
+#include <vengeance/vengeance.h>
+#include <vengeance/layer.h>
 
 using namespace Vitex::Core;
 using namespace Vitex::Compute;
-using namespace Vitex::Engine;
+using namespace Vitex::Trigonometry;
+using namespace Vitex::Layer;
 using namespace Vitex::Graphics;
 
 // Application basis
-class MyApp : public Application
+class MyApp : public HeavyApplication
 {
 public:
-    MyApp(Application::Desc* Conf) : Application(Conf)
+    MyApp(Desc* Conf) : HeavyApplication(Conf)
     {
         // No need for extra initialization
     }
@@ -123,9 +124,9 @@ public:
 int main()
 {
     // Init
-    Vitex::Runtime Scope((uint32_t)Vitex::Preset::Game);
+    Vitex::HeavyRuntime Scope;
     {
-        Application::Desc Init;
+        HeavyApplication::Desc Init;
         // Disable VSync to see how it goes
         Init.GraphicsDevice.VSyncMode = VSync::Off;
         // Window width is 500
@@ -139,7 +140,7 @@ int main()
         Init.Activity.Title = "My App";
 
         // Run...
-        Application* App = new MyApp(&Init);
+        HeavyApplication* App = new MyApp(&Init);
         App->Start();
         App->Release();
     }
