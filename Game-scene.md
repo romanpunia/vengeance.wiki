@@ -7,20 +7,22 @@
 Scene will have a textured non-movable floor, textured cube with physics that will fall on top of the floor, sun light with shadows and sky dome. By pressing \<E\> you can clone the original movable cube at camera's position and apply velocity on it, by pressing \<Q\> you can switch between zero gravity and normal gravity. Camera will have only two renderers: model renderer and light renderer. Application itself will be multithreaded, beware of that.
 
 ```cpp
-#include <vitex/vitex.h>
-#include <vitex/engine/components.h> // Will add components module (built-in components)
-#include <vitex/engine/renderers.h> // Will add renderers module (built-in renderers)
+#include <vengeance/vengeance.h>
+#include <vengeance/layer/components.h> // Will add components module (built-in components)
+#include <vengeance/layer/renderers.h> // Will add renderers module (built-in renderers)
 
 using namespace Vitex::Core;
 using namespace Vitex::Compute;
-using namespace Vitex::Engine;
+using namespace Vitex::Trigonometry;
+using namespace Vitex::Physics;
+using namespace Vitex::Layer;
 using namespace Vitex::Graphics;
 using namespace Vitex::Scripting;
 
-class MyGame : public Application
+class MyGame : public HeavyApplication
 {
 public:
-    explicit MyGame(Application::Desc* Conf) : Application(Conf)
+    explicit MyGame(Desc* Conf) : HeavyApplication(Conf)
     {
         /*
             Important: this will set all relative paths to resolve to executable directory path,
@@ -84,10 +86,12 @@ public:
         Simulator* Physics = Scene->GetSimulator(); // Get a simulator reference
 
         Material* FloorMaterial = Scene->AddMaterial(); // Add a material for this floor
-        FloorMaterial->Surface.Diffuse = 0.75f; // Make material's diffuse color a bit darker
+        FloorMaterial->Surface.Diffuse = 0.90f; // Make material's diffuse color a bit darker
+        FloorMaterial->Surface.Metallic = { 0.12f, 0.12f, 0.12f };
         FloorMaterial->SetName("floor-material"); // Set material name
 
         Material* TopMaterial = Scene->AddMaterial();
+        TopMaterial->Surface.Metallic = { 0.12f, 0.12f, 0.12f };
         TopMaterial->SetName("top-material");
 
         // Await for external image to load (can be called when application has already been destroyed, must increase ref count to ensure resource availability)
@@ -143,11 +147,11 @@ public:
 
             auto* Line = Light->AddComponent<Components::LineLight>();
             Line->Shadow.Enabled = true; // Enable shadows
-            Line->Shadow.Softness = 12.0f; // Set softness
+            Line->Shadow.Softness = 16.0f; // Set softness
             Line->Shadow.Iterations = 64; // PCF iterations for soft shadows
-            Line->Shadow.Bias = -0.00001f; // Shadow bias
-            Line->Sky.Intensity = 12.0f; // Sky dome intensity
-            Line->Emission = 4.0f; // Light intensity
+            Line->Shadow.Bias = 0.00014f; // Shadow bias
+            Line->Sky.Intensity = 14.0f; // Sky dome intensity
+            Line->Emission = 4.5f; // Light intensity
         }
         Light->SetName("light");
 
@@ -232,14 +236,14 @@ public:
 
 int main()
 {
-    Application::Desc Init;
+    HeavyApplication::Desc Init;
     Init.GraphicsDevice.VSyncMode = VSync::On; // Enable VSync level 1 which will also lock the framerate to a maximum refreshrate of current monitor (higher level = less framerate)
     Init.Activity.FreePosition = true;
     Init.Activity.Maximized = true;
     Init.Activity.Title = "Demo";
     Init.Environment = "content"; // Directory to load content from
 
-    Vitex::Runtime Scope((uint32_t)Vitex::Preset::Game);
+    Vitex::HeavyRuntime Scope;
     int ExitCode = Application::StartApp<MyGame>(&Init); // Easier way to start an app (will create and destroy), also returns exit code that can be used
     return ExitCode;
 }
