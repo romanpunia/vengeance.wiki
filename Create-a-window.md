@@ -6,22 +6,22 @@
 The following program shows how to open a window with content management and graphics device support, this example includes additional info about events, logging and graphics:
 
 ```cpp
-#include <vitex/vitex.h>
-#include <vitex/engine.h>
+#include <vengeance/vengeance.h>
+#include <vengeance/layer.h>
 
 using namespace Vitex::Core;
 using namespace Vitex::Compute;
-using namespace Vitex::Engine;
+using namespace Vitex::Layer;
 using namespace Vitex::Graphics;
 using namespace Vitex::Scripting;
 
-// Here we create a class inherited from Engine::Application,
+// Here we create a class inherited from Layer::HeavyApplication,
 // it will manage everything we need, you may also use the API
-// without Application class
-class MyApp : public Application
+// without HeavyApplication class
+class MyApp : public HeavyApplication
 {
 public:
-    explicit MyApp(Desc* Conf) : Application(Conf)
+    explicit MyApp(Desc* Conf) : HeavyApplication(Conf)
     {
         // At this stage internal state is empty,
         // don't use inherited properties, we also
@@ -66,7 +66,7 @@ public:
     void Initialize() override
     {
         // Internal state should be ready at this stage,
-        // we can load some resources using Engine::ContentManager,
+        // we can load some resources using Layer::HeavyContentManager,
         // or configure Graphics::Activity (window) or anything else
         // for setup. By the way, here we can start some threads.
         // Using method Enqueue() we can tell engine to run some jobs
@@ -176,11 +176,11 @@ public:
 
 int main()
 {
-    Vitex::Runtime Scope((uint32_t)Vitex::Preset::Game);
+    Vitex::HeavyRuntime Scope;
     {
         // So here we specify how our app will work and what it should
         // initialize for us.
-        Application::Desc Interface;
+        HeavyApplication::Desc Interface;
         // Use available render API as a rendering backend, D3D11 or OGL at the moment
         Interface.GraphicsDevice.Backend = RenderBackend::Automatic;
         // Enable VSync
@@ -199,16 +199,17 @@ int main()
         // How much thread workers do we want
         Interface.Threads = 0;
         // Frame rate lock, zero means no lock
-        Interface.Framerate.Limit = 0.0f;
+        Interface.Refreshrate.Limit = 0.0f;
         // Frame rate that must be maintained for fixed step update
-        Interface.Framerate.Stable = 120.0f;
+        Interface.Refreshrate.Stable = 120.0f;
         // Specify what modules do you want not to be nullptr
-        Interface.Usage = (size_t)(
-            ApplicationSet::GraphicsSet | // Initialize renderer API
-            ApplicationSet::ActivitySet | // Initialize activity (window)
-            // ApplicationSet::AudioSet | // Initialize audio device
-            // ApplicationSet::ScriptSet | // Initialize VM
-            ApplicationSet::ContentSet); // Initialize content manager
+        Interface.Usage =
+            USE_GRAPHICS | // Initialize renderer API
+            USE_ACTIVITY | // Initialize activity (window)
+            // USE_AUDIO | // Initialize audio device
+            // USE_SCRIPTING | // Initialize VM
+            // USE_NETWORKING | // Initialize network interfaces
+            USE_PROCESSING; // Initialize content manager
         // Enable cursor rendering
         Interface.Cursor = true;
 
