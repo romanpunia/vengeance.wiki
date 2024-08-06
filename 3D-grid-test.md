@@ -126,7 +126,7 @@ int main()
 # Assets
 
 You will have to create a ./content folder near executable file with one file:
-+ **cube.obj** [required](https://github.com/romanpunia/edge/wiki/Game-scene#Assets)
++ **cube.obj** [required](https://github.com/romanpunia/vengeance/wiki/Game-scene#Assets)
 
 # P.S.
 
