@@ -10,26 +10,29 @@ Embedded GUI library allows HTML and CSS usage, as well as MVC bindings, also th
 #include <vengeance/vengeance.h>
 #include <vengeance/layer/renderers.h>
 
-using namespace Vitex::Core;
-using namespace Vitex::Compute;
-using namespace Vitex::Layer;
-using namespace Vitex::Graphics;
+using namespace vitex::core;
+using namespace vitex::compute;
+using namespace vitex::layer;
+using namespace vitex::graphics;
 
-class MyGame : public HeavyApplication
+class my_game : public heavy_application
 {
+    ticker fps_timer;
+
 public:
-    explicit MyGame(Desc* Conf) : HeavyApplication(Conf)
+    explicit my_game(desc* conf) : heavy_application(conf)
     {
+        fps_timer.delay = 200;
     }
-    virtual ~MyGame() override = default;
-    void Initialize() override
+    virtual ~my_game() override = default;
+    void initialize() override
     {
-        Scene = new SceneGraph(SceneGraph::Desc::Get(this)); // Create a new scene with default config
-        Entity* Camera = Scene->GetCameraEntity(); // Create and apply a new camera
-        RenderSystem* System = Scene->GetRenderer(); // Fetch camera's renderer
-        auto* UI = System->AddRenderer<Renderers::UserInterface>()->GetContext(); // Add UI renderer and fetch it's context
-        UI->LoadFontFace("https://fonts.gstatic.com/s/audiowide/v16/l7gdbjpo0cum0ckerWCdlg_O.woff2"); // Try to load a font-face from remote URL (there is no embedded font so it must be present in order to render any text)
-        UI->AddCSS(VI_STRINGIFY(
+        scene = new scene_graph(scene_graph::desc::get(this)); // create a new scene with default config
+        entity* camera = scene->get_camera_entity(); // create and apply a new camera
+        render_system* system = scene->get_renderer(); // fetch camera's renderer
+        auto* UI = system->add_renderer<renderers::user_interface>()->get_context(); // add UI renderer and fetch it's context
+        UI->load_font_face("https://fonts.gstatic.com/s/audiowide/v16/l7gdbjpo0cum0ckerWCdlg_O.woff2"); // try to load a font-face from remote URL (there is no embedded font so it must be present in order to render any text)
+        UI->add_css(VI_STRINGIFY(
             .quad {
                 width: 100%;
                 height: 100%;
@@ -73,48 +76,51 @@ public:
             @keyframes quad-animation {
                 from { }
                 to { transform: rotateZ(360deg); }
-            })); // Create a new DOM and apply this CSS on it (returns updated DOM); will add <style> tag to <head>; you can also load a CSS file which will add <link> to <head>
+            })); // create a new DOM and apply this CSS on it (returns updated DOM); will add <style> tag to <head>; you can also load a CSS file which will add <link> to <head>
 
-        auto HTML = UI->EvalHTML(VI_STRINGIFY(
+        auto HTML = UI->eval_html(VI_STRINGIFY(
             <div class="quad">
                 <quad></quad>
             </div>
             <div class="metrics"></div>
         ));
         if (HTML)
-            HTML->Show(); // Apply this HTML to current DOM and show it (returns updated DOM); will replace <body> inner HTML with provided value
+            HTML->show(); // apply this HTML to current DOM and show it (returns updated DOM); will replace <body> inner HTML with provided value
     }
-    void Dispatch(Timer* Time) override
+    void dispatch(timer* time) override
     {
-        auto* UI = TryGetUI();
-        Activity->Dispatch(UI->GetIdleTimeoutMs(10)); // Sleep up to 10ms if no repaint is required by GUI
-        UI->ReplaceHTML(".metrics", Stringify::Text(VI_STRINGIFY(
-            <p>%i <span>fps</span></p>
-            <p>%f <span>ms</span></p>
-        ), (int)Time->GetFrames(), Time->GetStep() * 1000.0)); // Fetch current GUI context and replace inner HTML of element that is matching ".metrics" selector
-        Scene->Dispatch(Time);
-    }
-    void Publish(Timer* Time) override
-    {
-        Renderer->Clear(0, 0, 0);
-        Renderer->ClearDepth();
-
-        Scene->Publish(Time);
-        Scene->Submit();
-
-        Renderer->Submit();
-    }
-    void WindowEvent(WindowState NewState, int X, int Y) override
-    {
-        switch (NewState)
+        auto* UI = try_get_ui();
+        activity->dispatch(UI->calculate_idle_timeout_ms(10)); // sleep up to 10ms if no repaint is required by GUI
+        if (fps_timer.tick_event(time->get_elapsed_mills()))
         {
-            case WindowState::Resize:
-                Renderer->ResizeBuffers((unsigned int)X, (unsigned int)Y);
-                if (Scene != nullptr)
-                    Scene->ResizeBuffers();
+            UI->replace_html(".metrics", stringify::text(VI_STRINGIFY(
+                <p>%i <span>fps</span></p>
+                <p>%f <span>ms</span></p>
+            ), (int)time->get_frames(), time->get_step() * 1000.0)); // fetch current GUI context and replace inner HTML of element that is matching ".metrics" selector
+        }
+        scene->dispatch(time);
+    }
+    void publish(timer* time) override
+    {
+        renderer->clear(0, 0, 0);
+        renderer->clear_depth();
+
+        scene->publish(time);
+        scene->submit();
+
+        renderer->submit();
+    }
+    void window_event(window_state new_state, int x, int y) override
+    {
+        switch (new_state)
+        {
+            case window_state::resize:
+                renderer->resize_buffers((unsigned int)x, (unsigned int)y);
+                if (scene != nullptr)
+                    scene->resize_buffers();
                 break;
-            case WindowState::Close:
-                Stop();
+            case window_state::close:
+                stop();
                 break;
             default:
                 break;
@@ -124,13 +130,13 @@ public:
 
 int main()
 {
-    HeavyApplication::Desc Init;
-    Init.Activity.FreePosition = true;
-    Init.Activity.Maximized = true;
-    Init.Activity.Title = "Demo";
+    heavy_application::desc init;
+    init.activity.free_position = true;
+    init.activity.maximized = true;
+    init.activity.title = "Demo";
 
-    Vitex::HeavyRuntime Scope;
-    int ExitCode = Application::StartApp<MyGame>(&Init);
-    return ExitCode;
+    vitex::heavy_runtime scope;
+    int exit_code = application::start_app<my_game>(&init);
+    return exit_code;
 }
 ```
