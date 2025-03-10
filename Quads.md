@@ -9,113 +9,113 @@ This program will show how to create a simple quad using immediate mode renderin
 #include <vengeance/vengeance.h>
 #include <vengeance/layer.h>
 
-using namespace Vitex::Core;
-using namespace Vitex::Compute;
-using namespace Vitex::Trigonometry;
-using namespace Vitex::Layer;
-using namespace Vitex::Graphics;
+using namespace vitex::core;
+using namespace vitex::compute;
+using namespace vitex::trigonometry;
+using namespace vitex::layer;
+using namespace vitex::graphics;
 
-// Application basis
-class MyApp : public HeavyApplication
+// application basis
+class my_app : public heavy_application
 {
 public:
-    MyApp(Desc* Conf) : HeavyApplication(Conf)
+    my_app(desc* conf) : heavy_application(conf)
     {
-        // No need for extra initialization
+        // no need for extra initialization
     }
-    void Dispatch(Timer* Time) override
+    void dispatch(timer* time) override
     {
-        // Check if Escape was pressed to stop
+        // check if escape was pressed to stop
         // the application
-        if (Activity->IsKeyDownHit(KeyCode::Escape))
-            Stop();
+        if (activity->is_key_down_hit(key_code::escape))
+            stop();
     }
-    void Publish(Timer* Time) override
+    void publish(timer* time) override
     {
-        float W = (float)Renderer->GetRenderTarget()->GetWidth();
-        float H = (float)Renderer->GetRenderTarget()->GetHeight();
-        float T = Time->GetElapsedMills();
+        float w = (float)renderer->get_render_target()->get_width();
+        float h = (float)renderer->get_render_target()->get_height();
+        float t = time->get_elapsed_mills();
 
-        // Set output window as render target
-        Renderer->SetTarget();
-        // Clear background color to black
-        Renderer->Clear(0.0f, 0.0f, 0.0f);
-        // Clear depth buffer
-        Renderer->ClearDepth();
-        // Begin immediate mode rendering,
-        // you can have more than one Begin/End,
+        // set output window as render target
+        renderer->set_target();
+        // clear background color to black
+        renderer->clear(0.0f, 0.0f, 0.0f);
+        // clear depth buffer
+        renderer->clear_depth();
+        // begin immediate mode rendering,
+        // you can have more than one begin/end,
         // under the hood they are using modern
         // API, so it's relatively cheap to use them
-        Renderer->ImBegin();
+        renderer->im_begin();
         {
-            // Set transformation matrix to
+            // set transformation matrix to
             // change quad's position without
             // directly affecting vertices
-            Renderer->ImTransform(
-                Matrix4x4::CreateRotationZ(Mathf::SaturateAngle(Mathf::Deg2Rad() * T * 0.05f)) *
-                Matrix4x4::CreateTranslatedScale(Vector3(W / 2.0f, H / 2.0f), Vector3(H / 8.0f, H / 8.0f)) *
-                Matrix4x4::CreateOrthographicOffCenter(0, W, H, 0.0f, -100.0f, 100.0f));
+            renderer->im_transform(
+                matrix4x4::create_rotation_z(mathf::saturate_angle(mathf::deg2rad() * t * 0.05f)) *
+                matrix4x4::create_translated_scale(vector3(w / 2.0f, h / 2.0f), vector3(h / 8.0f, h / 8.0f)) *
+                matrix4x4::create_orthographic_off_center(0, w, h, 0.0f, -100.0f, 100.0f));
 
-            // Emit a vertex, this system doesn't
+            // emit a vertex, this system doesn't
             // use indices, so we have to make 6
             // vertices instead of 4
-            Renderer->ImEmit();
-            // Set position
-            Renderer->ImPosition(-0.5, 0.5f, 0);
-            // Set texcoord
-            Renderer->ImTexCoord(0.0, 0.0);
-            // Set color
-            Renderer->ImColor(0, 1, 1, 1);
+            renderer->im_emit();
+            // set position
+            renderer->im_position(-0.5, 0.5f, 0);
+            // set texcoord
+            renderer->im_texcoord(0.0, 0.0);
+            // set color
+            renderer->im_color(0, 1, 1, 1);
 
-            // Emit next vertex ...
-            Renderer->ImEmit();
-            Renderer->ImPosition(-0.5, -0.5f, 0);
-            Renderer->ImTexCoord(0.0, -1.0);
-            Renderer->ImColor(1, 0, 1, 1);
+            // emit next vertex ...
+            renderer->im_emit();
+            renderer->im_position(-0.5, -0.5f, 0);
+            renderer->im_texcoord(0.0, -1.0);
+            renderer->im_color(1, 0, 1, 1);
 
-            // Emit next vertex ...
-            Renderer->ImEmit();
-            Renderer->ImPosition(0.5, -0.5f, 0);
-            Renderer->ImTexCoord(1.0, -1.0);
-            Renderer->ImColor(1, 1, 0, 1);
+            // emit next vertex ...
+            renderer->im_emit();
+            renderer->im_position(0.5, -0.5f, 0);
+            renderer->im_texcoord(1.0, -1.0);
+            renderer->im_color(1, 1, 0, 1);
 
-            // Emit next vertex ...
-            Renderer->ImEmit();
-            Renderer->ImPosition(0.5, 0.5f, 0);
-            Renderer->ImTexCoord(1.0, 0.0);
-            Renderer->ImColor(1, 1, 0, 1);
+            // emit next vertex ...
+            renderer->im_emit();
+            renderer->im_position(0.5, 0.5f, 0);
+            renderer->im_texcoord(1.0, 0.0);
+            renderer->im_color(1, 1, 0, 1);
 
-            // Emit next vertex ...
-            Renderer->ImEmit();
-            Renderer->ImPosition(-0.5, 0.5f, 0);
-            Renderer->ImTexCoord(0.0, 0.0);
-            Renderer->ImColor(0, 1, 1, 1);
+            // emit next vertex ...
+            renderer->im_emit();
+            renderer->im_position(-0.5, 0.5f, 0);
+            renderer->im_texcoord(0.0, 0.0);
+            renderer->im_color(0, 1, 1, 1);
 
-            // Emit next vertex ...
-            Renderer->ImEmit();
-            Renderer->ImPosition(0.5, -0.5f, 0);
-            Renderer->ImTexCoord(1.0, -1.0);
-            Renderer->ImColor(1, 1, 0, 1);
+            // emit next vertex ...
+            renderer->im_emit();
+            renderer->im_position(0.5, -0.5f, 0);
+            renderer->im_texcoord(1.0, -1.0);
+            renderer->im_color(1, 1, 0, 1);
         }
-        // We have built our mesh, it's
-        // time to draw it. It can be made
-        // with End function
-        Renderer->ImEnd();
+        // we have built our mesh, it's
+        // time to draw it. it can be made
+        // with end function
+        renderer->im_end();
 
-        // Submit commands to GPU
-        Renderer->Submit();
+        // submit commands to GPU
+        renderer->submit();
     }
-    void WindowEvent(WindowState NewState, int X, int Y) override
+    void window_event(window_state new_state, int x, int y) override
     {
-        switch (NewState)
+        switch (new_state)
         {
-            case WindowState::Resize:
-                // Resize buffers to keep up with window
-                Renderer->ResizeBuffers((unsigned int)X, (unsigned int)Y);
+            case window_state::resize:
+                // resize buffers to keep up with window
+                renderer->resize_buffers((unsigned int)x, (unsigned int)y);
                 break;
-            case WindowState::Close:
-                // Close app at first request
-                Stop();
+            case window_state::close:
+                // close app at first request
+                stop();
                 break;
         }
     }
@@ -123,26 +123,26 @@ public:
 
 int main()
 {
-    // Init
-    Vitex::HeavyRuntime Scope;
+    // init
+    vitex::heavy_runtime scope;
     {
-        HeavyApplication::Desc Init;
-        // Disable VSync to see how it goes
-        Init.GraphicsDevice.VSyncMode = VSync::Off;
-        // Window width is 500
-        Init.Activity.Width = 500;
-        // Window height is 500
-        Init.Activity.Height = 500;
-        // Window will be spawned at the
+        heavy_application::desc init;
+        // disable vsync to see how it goes
+        init.graphics_device.vsync_mode = vsync::off;
+        // window width is 500
+        init.activity.width = 500;
+        // window height is 500
+        init.activity.height = 500;
+        // window will be spawned at the
         // center of the screen
-        Init.Activity.Centered = true;
-        // Set some title
-        Init.Activity.Title = "My App";
+        init.activity.centered = true;
+        // set some title
+        init.activity.title = "My App";
 
-        // Run...
-        HeavyApplication* App = new MyApp(&Init);
-        App->Start();
-        App->Release();
+        // run...
+        heavy_application* app = new my_app(&init);
+        app->start();
+        app->release();
     }
     return 0;
 }
