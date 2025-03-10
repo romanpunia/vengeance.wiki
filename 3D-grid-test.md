@@ -10,99 +10,99 @@ Scene will have a camera and a 3D grid of colored cubes. 8,000 cubes will be sho
 #include <vengeance/layer/components.h>
 #include <vengeance/layer/renderers.h>
 
-using namespace Vitex::Core;
-using namespace Vitex::Compute;
-using namespace Vitex::Trigonometry;
-using namespace Vitex::Layer;
-using namespace Vitex::Graphics;
+using namespace vitex::core;
+using namespace vitex::compute;
+using namespace vitex::trigonometry;
+using namespace vitex::layer;
+using namespace vitex::graphics;
 
-class MyGame : public HeavyApplication
+class my_game : public heavy_application
 {
 public:
-    explicit MyGame(Desc* Conf) : HeavyApplication(Conf)
+    explicit my_game(desc* conf) : heavy_application(conf)
     {
-        OS::Directory::SetWorking(OS::Directory::GetModule()->c_str());
+        os::directory::set_working(os::directory::get_module()->c_str());
     }
-    virtual ~MyGame() override = default;
-    void Initialize() override
+    virtual ~my_game() override = default;
+    void initialize() override
     {
-        auto Cube = Content->Load<Model>("cube.obj");
-        if (!Cube)
-            return Stop(1);
+        auto cube = content->load<model>("cube.obj");
+        if (!cube)
+            return stop(1);
 
-        Scene = new SceneGraph(SceneGraph::Desc::Get(this));
+        scene = new scene_graph(scene_graph::desc::get(this));
 
-        Entity* Camera = Scene->GetCameraEntity();
-        Camera->AddComponent<Components::FreeLook>();
-        Camera->AddComponent<Components::Fly>();
+        entity* camera = scene->get_camera_entity();
+        camera->add_component<components::free_look>();
+        camera->add_component<components::fly>();
 
-        auto* System = Scene->GetRenderer();
-        System->AddRenderer<Renderers::Model>();
+        auto* system = scene->get_renderer();
+        system->add_renderer<renderers::model>();
 
-        const Vector3 Grid = 10.0f; // Amount of entities: 8000 (X * Y * Z * 8)
-        const float Radius = 15.0f; // Radius between entities
-        const size_t Materials = 32; // Amount of materials: 32
+        const vector3 grid = 10.0f; // amount of entities: 8000 (x * y * z * 8)
+        const float radius = 15.0f; // radius between entities
+        const size_t materials = 32; // amount of materials: 32
 
-        for (size_t i = 0; i < Materials; i++) // Add random materials to use di
+        for (size_t i = 0; i < materials; i++) // add random materials to use di
         {
-            Material* Next = Scene->AddMaterial();
-            Next->Surface.Diffuse = Vector3::RandomAbs(); // Random positive diffuse color
+            material* next = scene->add_material();
+            next->surface.diffuse = vector3::random_abs(); // random positive diffuse color
         }
 
-        for (float X = -Grid.X; X < Grid.X; X++) // Add entities horizontally
+        for (float x = -grid.x; x < grid.x; x++) // add entities horizontally
         {
-            for (float Y = -Grid.Y; Y < Grid.Y; Y++) // Add entities vertically
+            for (float y = -grid.y; y < grid.y; y++) // add entities vertically
             {
-                for (float Z = -Grid.Z; Z < Grid.Z; Z++) // Add entities in-depth
+                for (float z = -grid.z; z < grid.z; z++) // add entities in-depth
                 {
-                    Entity* Next = Scene->AddEntity();
-                    Next->GetTransform()->SetPosition(Vector3(X, Y, Z) * Radius); // Set position based on XYZ index
+                    entity* next = scene->add_entity();
+                    next->get_transform()->set_position(vector3(x, y, z) * radius); // set position based on XYZ index
 
-                    auto* Drawable = Next->AddComponent<Components::Model>();
-                    Drawable->SetDrawable(*Cube);
-                    Drawable->SetMaterial(Scene->GetMaterial(Math<uint64_t>::Random(0, Materials))); // Use random material
+                    auto* drawable = next->add_component<components::model>();
+                    drawable->set_drawable(*cube);
+                    drawable->set_material(scene->get_material(math<uint64_t>::random(0, materials))); // use random material
                 }
             }
         }
-        Memory::Release(*Cube);
+        memory::release(*cube);
     }
-    void Dispatch(Timer* Time) override
+    void dispatch(timer* time) override
     {
-        if (Activity->IsKeyDown(KeyCode::E)) // If key E is pressed then move all entities in range of 50 units towards camera's position
+        if (activity->is_key_down(key_code::e)) // if key e is pressed then move all entities in range of 50 units towards camera's position
         {
-            Vector3 To = Scene->GetCameraEntity()->GetTransform()->GetPosition(); // Fetch current camera's position
-            for (auto* Item : Scene->QueryByPosition<Components::Model>(To, 50.0f)) // Iterate over entities in range (constant lookup time for for drawable components)
+            vector3 to = scene->get_camera_entity()->get_transform()->get_position(); // fetch current camera's position
+            for (auto* item : scene->query_by_position<components::model>(to, 50.0f)) // iterate over entities in range (constant lookup time for for drawable components)
             {
-                Transform* Where = Item->GetEntity()->GetTransform();
-                const Vector3& From = Where->GetPosition();
-                Vector3 Direction = (To - From).sNormalize(); // Direction between camera and entity position
-                Where->Move(Direction * (float)Time->GetStep() * 30.0f); // Move entity in selected direction
+                transform* where = item->get_entity()->get_transform();
+                const vector3& from = where->get_position();
+                vector3 direction = (to - from).snormalize(); // direction between camera and entity position
+                where->move(direction * (float)time->get_step() * 30.0f); // move entity in selected direction
             }
         }
 
-        Scene->Dispatch(Time);
+        scene->dispatch(time);
     }
-    void Publish(Timer* Time) override
+    void publish(timer* time) override
     {
-        Renderer->Clear(0, 0, 0);
-        Renderer->ClearDepth();
+        renderer->clear(0, 0, 0);
+        renderer->clear_depth();
 
-        Scene->Publish(Time);
-        Scene->Submit();
+        scene->publish(time);
+        scene->submit();
 
-        Renderer->Submit();
+        renderer->submit();
     }
-    void WindowEvent(WindowState NewState, int X, int Y) override
+    void window_event(window_state new_state, int x, int y) override
     {
-        switch (NewState)
+        switch (new_state)
         {
-            case WindowState::Resize:
-                Renderer->ResizeBuffers((unsigned int)X, (unsigned int)Y);
-                if (Scene != nullptr)
-                    Scene->ResizeBuffers();
+            case window_state::resize:
+                renderer->resize_buffers((unsigned int)x, (unsigned int)y);
+                if (scene != nullptr)
+                    scene->resize_buffers();
                 break;
-            case WindowState::Close:
-                Stop();
+            case window_state::close:
+                stop();
                 break;
             default:
                 break;
@@ -112,14 +112,14 @@ public:
 
 int main()
 {
-    HeavyApplication::Desc Init;
-    Init.GraphicsDevice.VSyncMode = VSync::On;
-    Init.Activity.Maximized = true;
-    Init.Environment = "content";
+    heavy_application::desc init;
+    init.graphics_device.vsync_mode = vsync::on;
+    init.activity.maximized = true;
+    init.environment = "content";
 
-    Vitex::HeavyRuntime Scope;
-    int ExitCode = Application::StartApp<MyGame>(&Init);
-    return ExitCode;
+    vitex::heavy_runtime scope;
+    int exit_code = application::start_app<my_game>(&init);
+    return exit_code;
 }
 ```
 
