@@ -8,225 +8,223 @@ Scene will have a textured non-movable floor, textured cube with physics that wi
 
 ```cpp
 #include <vengeance/vengeance.h>
-#include <vengeance/layer/components.h> // Will add components module (built-in components)
-#include <vengeance/layer/renderers.h> // Will add renderers module (built-in renderers)
+#include <vengeance/layer/components.h> // will add components module (built-in components)
+#include <vengeance/layer/renderers.h> // will add renderers module (built-in renderers)
 
-using namespace Vitex::Core;
-using namespace Vitex::Compute;
-using namespace Vitex::Trigonometry;
-using namespace Vitex::Physics;
-using namespace Vitex::Layer;
-using namespace Vitex::Graphics;
-using namespace Vitex::Scripting;
+using namespace vitex::core;
+using namespace vitex::compute;
+using namespace vitex::trigonometry;
+using namespace vitex::physics;
+using namespace vitex::layer;
+using namespace vitex::graphics;
+using namespace vitex::scripting;
 
-class MyGame : public HeavyApplication
+class my_game : public heavy_application
 {
 public:
-    explicit MyGame(Desc* Conf) : HeavyApplication(Conf)
+    explicit my_game(desc* conf) : heavy_application(conf)
     {
         /*
-            Important: this will set all relative paths to resolve to executable directory path,
+            important: this will set all relative paths to resolve to executable directory path,
             by default working directory is either exe path dir or invoker path dir where invoker
             is for example a linux terminal with it's own working directory.
 
-            This adjustment needs to be made when you are loading local assets, if you use only absolute paths,
+            this adjustment needs to be made when you are loading local assets, if you use only absolute paths,
             remote resources, depend on invoker's working dir or don't load anything then this is not needed.
 
-            Also note that when you update content manager's environment path it also sets working dir to
+            also note that when you update content manager's environment path it also sets working dir to
             updated path.
         */
-        OS::Directory::SetWorking(OS::Directory::GetModule()->c_str());
+        os::directory::set_working(os::directory::get_module()->c_str());
     }
-    virtual ~MyGame() override = default;
-    void Initialize() override
+    virtual ~my_game() override = default;
+    void initialize() override
     {
-        auto Diffuse = Content->LoadDeferred<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
+        auto diffuse = content->load_deferred<texture_2d>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // try to load a 2D texture from web server
         /*
-            Try to load a model object from ./content/cube.obj,
-            Vitex likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
-            but if it cannot recognize it like in this case it will use Assimp to
-            convert from provided format to internal on the fly. If you want to speedup
+            try to load a model object from ./content/cube.obj,
+            vitex likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
+            but if it cannot recognize it like in this case it will use assimp to
+            convert from provided format to internal on the fly. if you want to speedup
             loading times then you must convert external format to internal using
-            Vitex::Engine::Processors::Model::Import(...) to get a Schema* then you
+            vitex::engine::processors::model::import(...) to get a schema* then you
             could save it to some file using content manager (compatible with skinned models),
-            to load animation data for skinned models you must call Vitex::Engine::Processors::SkinAnimation::Import(...),
+            to load animation data for skinned models you must call vitex::engine::processors::skin_animation::import(...),
             save it then like you saved the mesh.
         */
-        auto Cube = Content->Load<Model>("cube.obj");
-        if (!Cube)
-            return Stop(1); // Exit with code 0x1 if there is no model to show
+        auto cube = content->load<model>("cube.obj");
+        if (!cube)
+            return stop(1); // exit with code 0x1 if there is no model to show
 
-        SceneGraph::Desc Init = SceneGraph::Desc::Get(this); // Generate a scene desc from application (fill pointers, below are default values)
-        Init.Simulator.WaterNormal = Vector3::Zero(); // Physics simulator water normal
-        Init.Simulator.Gravity = Vector3(0, -10.0f, 0); // Physics simulator gravity force and direction
-        Init.Simulator.AirDensity = 1.2f; // Physics simulator air density
-        Init.Simulator.WaterDensity = 0.0f; // Physics simulator water density
-        Init.Simulator.WaterOffset = 0.0f; // Physics simulator water offset
-        Init.Simulator.MaxDisplacement = 1000; // Physics simulator water displacement
-        Init.Simulator.EnableSoftBody = false; // Physics simulator activate soft bodies
-        Init.StartMaterials = 128; // Initial materials buffer size
-        Init.StartEntities = 256; // Initial entities buffer size
-        Init.StartComponents = 512; // Initial components buffer size (per component type)
-        Init.GrowMargin = 128; // Material/entity/component buffer grow margin (if buffer does not have at least GM elements, it will be resized)
-        Init.MaxUpdates = 256; // Max updates per tick for component indexing
-        Init.PointsSize = 256; // Point light shadow map size (per cubemap face)
-        Init.PointsMax = 4; // Max shadowed point lights visible on screen
-        Init.SpotsSize = 512; // Spot light shadow map size
-        Init.SpotsMax = 8; // Max shadowed spot lights visible on screen
-        Init.LinesSize = 1024; // Line light shadow map size
-        Init.LinesMax = 2; // Max shadowed line lights visible on screen
-        Init.VoxelsSize = 128; // Voxel buffer map size (3D)
-        Init.VoxelsMax = 4; // Max GI volumes visible on screen
-        Init.GrowRate = 0.25f; // Material/entity/component buffer grow rate (percent)
-        Init.RenderQuality = 1.0f; // Render quality of output buffers
-        Init.EnableHDR = false; // Use HDR rendering
-        Init.Mutations = true; // Allow event listeners and material/entity/component mutation callbacks
+        scene_graph::desc init = scene_graph::desc::get(this); // generate a scene desc from application (fill pointers, below are default values)
+        init.simulator.water_normal = vector3::zero(); // physics simulator water normal
+        init.simulator.gravity = vector3(0, -10.0f, 0); // physics simulator gravity force and direction
+        init.simulator.air_density = 1.2f; // physics simulator air density
+        init.simulator.water_density = 0.0f; // physics simulator water density
+        init.simulator.water_offset = 0.0f; // physics simulator water offset
+        init.simulator.max_displacement = 1000; // physics simulator water displacement
+        init.simulator.enable_soft_body = false; // physics simulator activate soft bodies
+        init.start_materials = 128; // initial materials buffer size
+        init.start_entities = 256; // initial entities buffer size
+        init.start_components = 512; // initial components buffer size (per component type)
+        init.grow_margin = 128; // material/entity/component buffer grow margin (if buffer does not have at least GM elements, it will be resized)
+        init.max_updates = 256; // max updates per tick for component indexing
+        init.points_size = 256; // point light shadow map size (per cubemap face)
+        init.points_max = 4; // max shadowed point lights visible on screen
+        init.spots_size = 512; // spot light shadow map size
+        init.spots_max = 8; // max shadowed spot lights visible on screen
+        init.lines_size = 1024; // line light shadow map size
+        init.lines_max = 2; // max shadowed line lights visible on screen
+        init.grow_rate = 0.25f; // material/entity/component buffer grow rate (percent)
+        init.render_quality = 1.0f; // render quality of output buffers
+        init.enable_hdr = false; // use HDR rendering
+        init.mutations = true; // allow event listeners and material/entity/component mutation callbacks
 
-        Scene = new SceneGraph(Init); // Create a new scene using desc
-        Simulator* Physics = Scene->GetSimulator(); // Get a simulator reference
+        scene = new scene_graph(init); // create a new scene using desc
+        simulator* physics = scene->get_simulator(); // get a simulator reference
 
-        Material* FloorMaterial = Scene->AddMaterial(); // Add a material for this floor
-        FloorMaterial->Surface.Diffuse = 0.90f; // Make material's diffuse color a bit darker
-        FloorMaterial->Surface.Metallic = { 0.12f, 0.12f, 0.12f };
-        FloorMaterial->SetName("floor-material"); // Set material name
+        material* floor_material = scene->add_material(); // add a material for this floor
+        floor_material->surface.diffuse = 0.90f; // make material's diffuse color a bit darker
+        floor_material->surface.metallic = { 0.12f, 0.12f, 0.12f };
+        floor_material->set_name("floor-material"); // set material name
 
-        Material* TopMaterial = Scene->AddMaterial();
-        TopMaterial->Surface.Metallic = { 0.12f, 0.12f, 0.12f };
-        TopMaterial->SetName("top-material");
+        material* top_material = scene->add_material();
+        top_material->surface.metallic = { 0.12f, 0.12f, 0.12f };
+        top_material->set_name("top-material");
 
-        // Await for external image to load (can be called when application has already been destroyed, must increase ref count to ensure resource availability)
-        FloorMaterial->AddRef();
-        TopMaterial->AddRef();
-        Diffuse.When([FloorMaterial, TopMaterial](ExpectsContent<Texture2D*>&& Diffuse)
+        // await for external image to load (can be called when application has already been destroyed, must increase ref count to ensure resource availability)
+        floor_material->add_ref();
+        top_material->add_ref();
+        diffuse.when([floor_material, top_material](expects_content<texture_2d*>&& diffuse)
         {
-            if (Diffuse)
+            if (diffuse)
             {
-                FloorMaterial->SetDiffuseMap(*Diffuse); // Set a diffuse texture
-                TopMaterial->SetDiffuseMap(*Diffuse);
+                floor_material->set_diffuse_map(*diffuse); // set a diffuse texture
+                top_material->set_diffuse_map(*diffuse);
             }
-            Memory::Release(FloorMaterial); // Decrease ref count and may be delete them
-            Memory::Release(TopMaterial);
-            Memory::Release(*Diffuse); // Delete the texture
+            memory::release(floor_material); // decrease ref count and may be delete them
+            memory::release(top_material);
+            memory::release(*diffuse); // deinit the texture
         });
 
-        Entity* Floor = Scene->AddEntity(); // Add a new entity that will represent a floor
+        entity* floor = scene->add_entity(); // add a new entity that will represent a floor
         {
-            auto* Where = Floor->GetTransform();
-            Where->SetPosition(Vector3(0.0f, -2.0f, 0.0f)); // Set XYZ position
-            Where->SetScale(Vector3(50.0f, 1.0f, 50.0f)); // Set XYZ scale
+            auto* where = floor->get_transform();
+            where->set_position(vector3(0.0f, -2.0f, 0.0f)); // set XYZ position
+            where->set_scale(vector3(50.0f, 1.0f, 50.0f)); // set XYZ scale
 
-            auto* Drawable = Floor->AddComponent<Components::Model>(); // Add a model component
-            Drawable->TexCoord = Vector2(50.0f, 50.0f); // Set a texture scaling to map on object properly
-            Drawable->SetDrawable(*Cube); // Set a model that should be drawn
-            Drawable->SetMaterial(FloorMaterial); // Set floor material for each mesh of a model (if drawable is null or material is null then nothing will be drawn)
+            auto* drawable = floor->add_component<components::model>(); // add a model component
+            drawable->texcoord = vector2(50.0f, 50.0f); // set a texture scaling to map on object properly
+            drawable->set_drawable(*cube); // set a model that should be drawn
+            drawable->set_material(floor_material); // set floor material for each mesh of a model (if drawable is null or material is null then nothing will be drawn)
 
-            auto* Body = Floor->AddComponent<Components::RigidBody>(); // Add a physics component of rigid body
-            Body->Load(Physics->CreateCube(), 0.0f); // Add a cube collision shape and set a zero mass (static body)
+            auto* body = floor->add_component<components::rigid_body>(); // add a physics component of rigid body
+            body->load(physics->create_cube(), 0.0f); // add a cube collision shape and set a zero mass (static body)
         }
-        Floor->SetName("floor");
+        floor->set_name("floor");
 
-        Entity* Top = Scene->AddEntity(); // Add a new entity that will represent a cube on top of the floor
+        entity* top = scene->add_entity(); // add a new entity that will represent a cube on top of the floor
         {
-            auto* Where = Top->GetTransform();
-            Where->SetPosition(Vector3(0.0f, 10.0f, 0.0f));
+            auto* where = top->get_transform();
+            where->set_position(vector3(0.0f, 10.0f, 0.0f));
 
-            auto* Drawable = Top->AddComponent<Components::Model>();
-            Drawable->SetDrawable(*Cube);
-            Drawable->SetMaterial(TopMaterial);
-            Memory::Release(*Cube); // SetDrawable increases reference count so we must release this resource
+            auto* drawable = top->add_component<components::model>();
+            drawable->set_drawable(*cube);
+            drawable->set_material(top_material);
+            memory::release(*cube); // set_drawable increases reference count so we must release this resource
 
-            auto* Body = Top->AddComponent<Components::RigidBody>();
-            Body->Load(Physics->CreateCube(), 100.0f); // Add a cube collision shape and set a non-zero mass so it won't be static
+            auto* body = top->add_component<components::rigid_body>();
+            body->load(physics->create_cube(), 100.0f); // add a cube collision shape and set a non-zero mass so it won't be static
         }
-        Top->SetName("top");
+        top->set_name("top");
 
-        Entity* Light = Scene->AddEntity(); // Add a new entity that will represent a sun
+        entity* light = scene->add_entity(); // add a new entity that will represent a sun
         {
-            auto* Where = Light->GetTransform();
-            Where->SetPosition(Vector3(-10.0f, 10.0f, -10.0f)); // Position is direction
+            auto* where = light->get_transform();
+            where->set_position(vector3(-10.0f, 10.0f, -10.0f)); // position is direction
 
-            auto* Line = Light->AddComponent<Components::LineLight>();
-            Line->Shadow.Enabled = true; // Enable shadows
-            Line->Shadow.Softness = 16.0f; // Set softness
-            Line->Shadow.Iterations = 64; // PCF iterations for soft shadows
-            Line->Shadow.Bias = 0.00014f; // Shadow bias
-            Line->Sky.Intensity = 14.0f; // Sky dome intensity
-            Line->Emission = 4.5f; // Light intensity
+            auto* line = light->add_component<components::line_light>();
+            line->shadow.enabled = true; // enable shadows
+            line->shadow.softness = 2.0f; // set softness
+            line->shadow.iterations = 64; // PCF iterations for soft shadows
+            line->shadow.bias = 0.00005f; // shadow bias
+            line->sky.intensity = 14.0f; // sky dome intensity
+            line->emission = 4.5f; // light intensity
         }
-        Light->SetName("light");
+        light->set_name("light");
 
-        Entity* Camera = Scene->GetCameraEntity(); // Get camera entity (will return current camera or add a new entity with camera component)
+        entity* camera = scene->get_camera_entity(); // get camera entity (will return current camera or add a new entity with camera component)
         {
-            auto* Where = Camera->GetTransform();
-            Where->SetRotation(Vector3(Mathf::Deg2Rad() * 30.0f, 0.0f, 0.0f)); // Rotate down 30 degrees
-            Where->SetPosition(Vector3(0.0f, 5.0f, -10.0f)); // Move back and up
+            auto* where = camera->get_transform();
+            where->set_rotation(vector3(mathf::deg2rad() * 30.0f, 0.0f, 0.0f)); // rotate down 30 degrees
+            where->set_position(vector3(0.0f, 5.0f, -10.0f)); // move back and up
 
-            Camera->AddComponent<Components::FreeLook>(); // Add a component to rotate an entity based on cursor position
-            Camera->AddComponent<Components::Fly>(); // Add a component to move an entity based on keyboard inputs
+            camera->add_component<components::free_look>(); // add a component to rotate an entity based on cursor position
+            camera->add_component<components::fly>(); // add a component to move an entity based on keyboard inputs
         }
-        Camera->SetName("camera");
+        camera->set_name("camera");
 
-        auto* System = Scene->GetRenderer(); // Get current render system (will be returned from current camera)
-        System->AddRenderer<Renderers::Model>(); // Add a model renderer to display models
-        System->AddRenderer<Renderers::Lighting>(); // Add a lighting renderer to display: probe, point, spot, line, ambient lights and GI volumes
+        auto* system = scene->get_renderer(); // get current render system (will be returned from current camera)
+        system->add_renderer<renderers::model>(); // add a model renderer to display models
+        system->add_renderer<renderers::lighting>(); // add a lighting renderer to display: probe, point, spot, line, ambient lights and GI volumes
     }
-    void Dispatch(Timer* Time) override
+    void dispatch(timer* time) override
     {
-        if (Activity->IsKeyDownHit(KeyCode::E)) // Copy an entity with name <top> and place it randomly when key E was pressed and then released
+        if (activity->is_key_down_hit(key_code::e)) // copy an entity with name <top> and place it randomly when key e was pressed and then released
         {
-            auto Entities = Scene->QueryByName("top"); // Fetch all entities matching that name
-            if (!Entities.empty())
+            auto entities = scene->query_by_name("top"); // fetch all entities matching that name
+            if (!entities.empty())
             {
-                Entity* Copy = Scene->CloneEntity(Entities.front()); // Get first entity and perform a clone operation
-                auto* Camera = Scene->GetCameraEntity();
-                auto* Where = Camera->GetTransform();
-                Copy->GetTransform()->SetPosition(Where->GetPosition()); // Move copied entity to current camera position
-                Copy->SetName("top-copy"); // Change the name of a copy to something else to avoid querying it next time
+                entity* copy = scene->clone_entity(entities.front()); // get first entity and perform a clone operation
+                auto* camera = scene->get_camera_entity();
+                auto* where = camera->get_transform();
+                copy->get_transform()->set_position(where->get_position()); // move copied entity to current camera position
+                copy->set_name("top-copy"); // change the name of a copy to something else to avoid querying it next time
 
-                auto* Body = Copy->GetComponent<Components::RigidBody>(); // Get a rigid body component
-                if (Body != nullptr) // Check just in case it does not exist
+                auto* body = copy->get_component<components::rigid_body>(); // get a rigid body component
+                if (body != nullptr) // check just in case it does not exist
                 {
-                    Body->SetTransform(true); // Synchronize rigid body kinematically (non-physically affected maner in this case)
-                    Body->GetBody()->SetLinearVelocity(Where->Forward() * 20.0f); // Accelerate body, set linear velocity to camera's forward vector (normal) multiplied by 20 units
+                    body->set_transform(true); // synchronize rigid body kinematically (non-physically affected maner in this case)
+                    body->get_body()->set_linear_velocity(where->forward() * 20.0f); // accelerate body, set linear velocity to camera's forward vector (normal) multiplied by 20 units
                 }
             }
         }
-        else if (Activity->IsKeyDownHit(KeyCode::Q)) // Switch gravity between zero and default when key Q was pressed and then released
+        else if (activity->is_key_down_hit(key_code::q)) // match gravity between zero and default when key q was pressed and then released
         {
-            auto* Simulator = Scene->GetSimulator(); // Fetch a physics engine reference
-            Simulator->SetGravity(Simulator->GetGravity().Y < 0.0f ? Vector3::Zero() : Scene->GetConf().Simulator.Gravity); // If last gravity was non-zero set to zero otherwise set to default from scene config
+            auto* simulator = scene->get_simulator(); // fetch a physics engine reference
+            simulator->set_gravity(simulator->get_gravity().y < 0.0f ? vector3::zero() : scene->get_conf().simulator.gravity); // if last gravity was non-zero set to zero otherwise set to default from scene config
         }
 
-        Scene->Dispatch(Time); // Perform synchronization if needed, dispatch events, transactions and gameplay logic (should be called from main thread)
+        scene->dispatch(time); // perform synchronization if needed, dispatch events, transactions and gameplay logic (should be called from main thread)
     }
-    void Publish(Timer* Time) override
+    void publish(timer* time) override
     {
-        Renderer->Clear(0, 0, 0);
-        Renderer->ClearDepth();
+        renderer->clear(0, 0, 0);
+        renderer->clear_depth();
 
-        Scene->Publish(Time); // Enqueue rendering commands to GPU to draw to internal scene image buffer
-        Scene->Submit(); // Draw a quad with internal scene image buffer
+        scene->publish(time); // enqueue rendering commands to GPU to draw to internal scene image buffer
+        scene->submit(); // draw a quad with internal scene image buffer
 
-        Renderer->Submit();
+        renderer->submit();
     }
-    void WindowEvent(WindowState NewState, int X, int Y) override
+    void window_event(window_state new_state, int x, int y) override
     {
-        switch (NewState)
+        switch (new_state)
         {
-            case WindowState::Resize:
-                Renderer->ResizeBuffers((unsigned int)X, (unsigned int)Y);
-                if (Scene != nullptr) // Can be called before initialization or after scene destruction
-                    Scene->ResizeBuffers(); // Resize all dynamic scene buffers as well as camera-only buffers
+            case window_state::resize:
+                renderer->resize_buffers((unsigned int)x, (unsigned int)y);
+                if (scene != nullptr) // can be called before initialization or after scene destruction
+                    scene->resize_buffers(); // resize all dynamic scene buffers as well as camera-only buffers
                 break;
-            case WindowState::Close:
-                Activity->Message.Setup(AlertType::Warning, "My Game", "Do you want to exit the demo scene?"); // Show a popup to determine if we need to exit
-                Activity->Message.Button(AlertConfirm::Escape, "No", 1); // Add cancel button with id #1
-                Activity->Message.Button(AlertConfirm::Return, "Yes", 2); // Add accept button with id #2
-                Activity->Message.Result([this](int Button)
+            case window_state::close:
+                activity->message.setup(alert_type::warning, "My Game", "Do you want to exit the demo scene?"); // show a popup to determine if we need to exit
+                activity->message.button(alert_confirm::escape, "No", 1); // add cancel button with id #1
+                activity->message.button(alert_confirm::defer, "Yes", 2); // add accept button with id #2
+                activity->message.result([this](int button)
                 {
-                    if (Button == 2) // If button pressed was with id #2 (Yes) then exit
-                        Stop(); // Exit with code 0x0
-                }); // Await for results (non-blocking)
+                    if (button == 2) // if button pressed was with id #2 (yes) then exit
+                        stop(); // exit with code 0x0
+                }); // await for results (non-blocking)
                 break;
             default:
                 break;
@@ -236,16 +234,16 @@ public:
 
 int main()
 {
-    HeavyApplication::Desc Init;
-    Init.GraphicsDevice.VSyncMode = VSync::On; // Enable VSync level 1 which will also lock the framerate to a maximum refreshrate of current monitor (higher level = less framerate)
-    Init.Activity.FreePosition = true;
-    Init.Activity.Maximized = true;
-    Init.Activity.Title = "Demo";
-    Init.Environment = "content"; // Directory to load content from
+    heavy_application::desc init;
+    init.graphics_device.vsync_mode = vsync::on; // enable vsync level 1 which will also lock the framerate to a maximum refreshrate of current monitor (higher level = less framerate)
+    init.activity.free_position = true;
+    init.activity.maximized = true;
+    init.activity.title = "Demo";
+    init.environment = "content"; // directory to load content from
 
-    Vitex::HeavyRuntime Scope;
-    int ExitCode = Application::StartApp<MyGame>(&Init); // Easier way to start an app (will create and destroy), also returns exit code that can be used
-    return ExitCode;
+    vitex::heavy_runtime scope;
+    int exit_code = application::start_app<my_game>(&init); // easier way to start an app (will create and destroy), also returns exit code that can be used
+    return exit_code;
 }
 ```
 
